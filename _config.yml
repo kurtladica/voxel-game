@@ -1,0 +1,20 @@
+# GitHub Pages builds this branch with Jekyll. Only the built game at the
+# repository root (index.html + assets/) is published; everything else here is
+# source, tooling or notes and is skipped so it never lands on the site.
+
+exclude:
+  - app
+  - src
+  - worker
+  - screenshots
+  - node_modules
+  - dist
+  - .github
+  - package.json
+  - bun.lock
+  - vite.config.js
+  - deploy.json
+  - README.md
+
+# The build already sets its own cache-busting hashes, so no extra processing.
+keep_files: []
