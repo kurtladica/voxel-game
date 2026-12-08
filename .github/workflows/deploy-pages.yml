@@ -29,6 +29,19 @@ jobs:
       - uses: actions/configure-pages@v5
         with:
           enablement: true
+      - name: Make sure Pages builds from this workflow
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # A repo that already published from a branch keeps that source until
+          # it is switched, which would serve the raw source tree instead of
+          # this build. Switching is idempotent and harmless when already set.
+          curl -sS -X PUT \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/pages" \
+            -d '{"build_type":"workflow"}' \
+            -o /dev/null -w "pages build_type: %{http_code}\n" || true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
