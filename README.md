@@ -9,11 +9,12 @@ saved in your browser.
 
 Live build: https://kurtladica.github.io/voxel-game/
 
-GitHub Pages must be set to **Build and deployment → Source: GitHub Actions**
-(Settings → Pages) for that address to serve the built game; the workflow in
-`.github/workflows/deploy-pages.yml` builds and publishes it on every push to
-`main`. While Pages is left on "Deploy from a branch", it serves this source
-tree instead, and the browser cannot run the unbundled modules.
+GitHub Pages builds this branch with Jekyll, so the playable site is committed
+at the repository root: `index.html` plus `assets/`. The Vite entry lives in
+`app/` and `bun run build` writes the bundled site back over those root files;
+`.github/workflows/publish.yml` rebuilds and commits them on every push to
+`main`. `_config.yml` keeps the sources (`app/`, `src/`, tooling) out of the
+published site.
 
 ```sh
 bun install
