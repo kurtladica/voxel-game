@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Sunny Acres — a cozy isometric voxel farming game. Till, plant, water and harvest your little island." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌻</text></svg>" />
+    <title>Sunny Acres — voxel farm</title>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game"></canvas>
+      <div class="vignette" aria-hidden="true"></div>
+
+      <div class="hud">
+        <div class="topbar">
+          <div class="brand-card">
+            <div class="brand-mark">🌻</div>
+            <div class="brand-text">
+              <h1>Sunny Acres</h1>
+              <p>a tiny voxel farm</p>
+            </div>
+          </div>
+
+          <div class="stats">
+            <div class="pill"><span class="ico">🪙</span><b id="coins">60</b></div>
+            <div class="pill"><span class="ico">🌤️</span><b id="clock">06:00</b><em id="dayLabel">Day 1</em></div>
+            <div class="pill weather-pill" id="weatherPill" data-weather="sunny" title="Sunny — crops grow faster">
+              <span class="ico" id="weatherIcon">☀️</span><b id="weatherLabel">Sunny</b>
+            </div>
+            <div class="pill basket-pill"><span class="ico">🧺</span><b id="basket">0</b></div>
+            <div class="pill water-pill"><span class="ico">💧</span><div class="meter"><i id="waterFill"></i></div></div>
+          </div>
+        </div>
+
+        <button class="sound-btn" id="soundBtn" aria-label="Mute sound" aria-pressed="false">🔊</button>
+
+        <div class="float-layer" id="floatLayer"></div>
+
+        <div class="perks" id="perks" hidden></div>
+
+        <aside class="goal-card" id="goalCard">
+          <div class="goal-top"><span>Next goal</span><b id="goalStep">1/7</b></div>
+          <p class="goal-label" id="goalLabel">Harvest 3 crops</p>
+          <div class="goal-bar"><i id="goalFill"></i></div>
+          <div class="goal-meta"><span id="goalProgress">0 / 3</span><span id="goalReward">+40c</span></div>
+        </aside>
+
+        <div class="tip-card">
+          <h2>How to farm</h2>
+          <ol>
+            <li><b>1</b> Hoe the grass into soil</li>
+            <li><b>2</b> Plant a seed</li>
+            <li><b>3</b> Water it</li>
+            <li><b>4</b> Harvest when it sparkles</li>
+          </ol>
+          <p class="keys"><kbd>WASD</kbd> walk · <kbd>1</kbd>–<kbd>4</kbd> tools · <kbd>M</kbd> market · scroll to zoom</p>
+        </div>
+
+        <div class="bottom-bar">
+          <div class="seed-chips" id="seedChips"></div>
+          <div class="tool-row">
+            <div class="hotbar" id="hotbar">
+              <button class="slot" data-tool="hoe">
+                <span class="key">1</span>
+                <span class="tool-art">🪓</span>
+                <span class="label">Hoe</span>
+              </button>
+              <button class="slot" data-tool="seed">
+                <span class="key">2</span>
+                <span class="tool-art">🌱</span>
+                <span class="label">Seeds <b id="seedCount">0</b></span>
+              </button>
+              <button class="slot" data-tool="water">
+                <span class="key">3</span>
+                <span class="tool-art">💧</span>
+                <span class="label">Water</span>
+              </button>
+              <button class="slot" data-tool="harvest">
+                <span class="key">4</span>
+                <span class="tool-art">🧺</span>
+                <span class="label">Harvest</span>
+              </button>
+            </div>
+            <button class="market-btn" id="marketBtn">🛒<span>Market</span></button>
+          </div>
+        </div>
+
+        <div class="touch-pad" id="touchPad" aria-label="Walk around the farm">
+          <i class="touch-knob" id="touchKnob"></i>
+        </div>
+        <div class="toast" id="toast">Welcome to Sunny Acres!</div>
+
+        <aside class="panel" id="market" hidden>
+          <header>
+            <h2>🛒 Market</h2>
+            <button class="icon-btn" id="closeMarket" aria-label="Close market">✕</button>
+          </header>
+
+          <section>
+            <h3>Seeds</h3>
+            <div class="row" data-seed="wheat">
+              <span class="row-ico">🌾</span>
+              <div class="row-main"><b>Wheat</b><em>ready in 24s · sells for 14c</em></div>
+              <button class="buy-btn" data-buy="wheat">5c</button>
+            </div>
+            <div class="row" data-seed="carrot">
+              <span class="row-ico">🥕</span>
+              <div class="row-main"><b>Carrot</b><em>ready in 34s · sells for 26c</em></div>
+              <button class="buy-btn" data-buy="carrot">9c</button>
+            </div>
+            <div class="row" data-seed="pumpkin">
+              <span class="row-ico">🎃</span>
+              <div class="row-main"><b>Pumpkin</b><em>ready in 52s · sells for 56c</em></div>
+              <button class="buy-btn" data-buy="pumpkin">20c</button>
+            </div>
+          </section>
+
+          <section>
+            <h3>Farm land<b class="land-tier" id="landTier">tier 1 of 3</b></h3>
+            <div class="row" data-upgrade="land2">
+              <span class="row-ico">🏞️</span>
+              <div class="row-main"><b>Expand farm — tier 2</b><em>60 new plots of grass around the island</em></div>
+              <button class="buy-btn upgrade-btn" data-buy-upgrade="land2">300c</button>
+            </div>
+            <div class="row" data-upgrade="land3">
+              <span class="row-ico">🏞️</span>
+              <div class="row-main"><b>Expand farm — tier 3</b><em>68 more plots, the biggest farm</em></div>
+              <button class="buy-btn upgrade-btn" data-buy-upgrade="land3">600c</button>
+            </div>
+          </section>
+
+          <section>
+            <h3>Upgrades</h3>
+            <div class="row" data-upgrade="can">
+              <span class="row-ico">🪣</span>
+              <div class="row-main"><b>Bigger watering can</b><em>10 plots per refill, up from 6</em></div>
+              <button class="buy-btn upgrade-btn" data-buy-upgrade="can">120c</button>
+            </div>
+            <div class="row" data-upgrade="growth">
+              <span class="row-ico">🌱</span>
+              <div class="row-main"><b>Rich compost</b><em>crops grow 25% faster, every day</em></div>
+              <button class="buy-btn upgrade-btn" data-buy-upgrade="growth">220c</button>
+            </div>
+            <div class="row" data-upgrade="hoe">
+              <span class="row-ico">⛏️</span>
+              <div class="row-main"><b>Quick hoe</b><em>one swing tills a 5-plot patch</em></div>
+              <button class="buy-btn upgrade-btn" data-buy-upgrade="hoe">180c</button>
+            </div>
+            <div class="row" data-upgrade="plots">
+              <span class="row-ico">🌿</span>
+              <div class="row-main"><b>Clear the overgrown patch</b><em>9 weedy plots made ready to farm</em></div>
+              <button class="buy-btn upgrade-btn" data-buy-upgrade="plots">260c</button>
+            </div>
+          </section>
+
+          <section>
+            <h3>Produce</h3>
+            <div class="row" data-produce="wheat">
+              <span class="row-ico">🌾</span>
+              <div class="row-main"><b>Wheat</b><em>14c each</em></div>
+              <b class="qty" id="qty-wheat">0</b>
+            </div>
+            <div class="row" data-produce="carrot">
+              <span class="row-ico">🥕</span>
+              <div class="row-main"><b>Carrot</b><em>26c each</em></div>
+              <b class="qty" id="qty-carrot">0</b>
+            </div>
+            <div class="row" data-produce="pumpkin">
+              <span class="row-ico">🎃</span>
+              <div class="row-main"><b>Pumpkin</b><em>56c each</em></div>
+              <b class="qty" id="qty-pumpkin">0</b>
+            </div>
+            <div class="row" data-produce="egg">
+              <span class="row-ico">🥚</span>
+              <div class="row-main"><b>Egg</b><em>18c each · from the coop</em></div>
+              <b class="qty" id="qty-egg">0</b>
+            </div>
+          </section>
+
+          <button class="primary-btn" id="sellAll">Sell all produce</button>
+          <button class="ghost-btn" id="resetFarm">Start a new farm</button>
+        </aside>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
