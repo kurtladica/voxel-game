@@ -7,6 +7,14 @@ saved in your browser.
 
 ## Play
 
+Live build: https://kurtladica.github.io/voxel-game/
+
+GitHub Pages must be set to **Build and deployment → Source: GitHub Actions**
+(Settings → Pages) for that address to serve the built game; the workflow in
+`.github/workflows/deploy-pages.yml` builds and publishes it on every push to
+`main`. While Pages is left on "Deploy from a branch", it serves this source
+tree instead, and the browser cannot run the unbundled modules.
+
 ```sh
 bun install
 bun run dev
